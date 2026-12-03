@@ -109,3 +109,6 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# Local Ansible configuration
+ansible/group_vars/all/local.yml

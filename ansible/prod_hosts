@@ -1,0 +1,9 @@
+[appserver]
+appserver1.microbloggrupp5.tech
+appserver2.microbloggrupp5.tech
+
+[loadbalancer]
+microbloggrupp5.tech
+
+[database]
+microbloggrupp5.tech
