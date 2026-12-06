@@ -1,0 +1,9 @@
+---
+- name: Deploy Microblog application
+  hosts: appserver
+  remote_user: deploy
+  become: yes
+  become_method: sudo
+  roles:
+    - docker
+    - microblog_app

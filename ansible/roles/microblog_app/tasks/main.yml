@@ -1,0 +1,14 @@
+#SPDX-License-Identifier: MIT-0
+---
+- name: Run Microblog container
+  community.docker.docker_container:
+    name: microblog
+    image: "adil227/microblog:{{ app_version }}"
+    pull: true
+    state: started
+    restart_policy: unless-stopped
+    ports:
+      - "8000:5000"
+    env:
+      DATABASE_URL: "{{ database_url }}"
+# tasks file for ansible/roles/microblog_app
