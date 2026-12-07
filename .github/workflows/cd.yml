@@ -64,6 +64,10 @@ jobs:
           chmod 600 ~/.ssh/azure
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        
+      - name: Check SSH key fingerprint
+        run: |
+          ssh-keygen -y -f ~/.ssh/azure | ssh-keygen -lf -
 
       - name: Configure Ansible Vault
         env:
