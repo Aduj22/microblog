@@ -1,0 +1,5 @@
+#SPDX-License-Identifier: MIT-0
+---
+app_version: "11.0.0"
+database_url: "mysql+pymysql://microblog:{{ vault_mysql_password }}@{{ domain_name }}/microblog"
+# defaults file for ansible/roles/microblog_app

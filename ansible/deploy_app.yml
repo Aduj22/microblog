@@ -1,0 +1,73 @@
+
+---
+- name: Deploy Microblog application
+  hosts: appserver
+  remote_user: deploy
+  become: yes
+  become_method: sudo
+  serial: 1
+
+  tasks:
+    - name: Disable app server in Nginx
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/roles/deploy_lb/templates/load-balancer.conf.j2"
+        dest: /etc/nginx/sites-available/load-balancer.conf
+        mode: "644"
+      delegate_to: "{{ groups['loadbalancer'][0] }}"
+      vars:
+        disabled_appserver: "{{ inventory_hostname }}"
+
+    - name: Validate Nginx configuration
+      ansible.builtin.command: nginx -t
+      delegate_to: "{{ groups['loadbalancer'][0] }}"
+      changed_when: false
+
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      delegate_to: "{{ groups['loadbalancer'][0] }}"
+
+    - name: Install Docker
+      ansible.builtin.include_role:
+        name: docker
+
+    - name: Deploy Microblog
+      ansible.builtin.include_role:
+        name: microblog_app
+
+    - name: Check application version
+      ansible.builtin.uri:
+        url: "http://{{ inventory_hostname }}:8000/version"
+        return_content: true
+        status_code: 200
+      register: version_response
+      delegate_to: localhost
+      become: false
+
+    - name: Verify application version
+      ansible.builtin.assert:
+        that:
+          - version_response.content | trim == app_version | string
+        fail_msg: "The deployed version does not match {{ app_version }}."
+        success_msg: "Application version {{ app_version }} verified successfully."
+
+    - name: Enable app server in Nginx
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/roles/deploy_lb/templates/load-balancer.conf.j2"
+        dest: /etc/nginx/sites-available/load-balancer.conf
+        mode: "644"
+      delegate_to: "{{ groups['loadbalancer'][0] }}"
+      vars:
+        disabled_appserver: ""
+
+    - name: Validate restored Nginx configuration
+      ansible.builtin.command: nginx -t
+      delegate_to: "{{ groups['loadbalancer'][0] }}"
+      changed_when: false
+
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      delegate_to: "{{ groups['loadbalancer'][0] }}"

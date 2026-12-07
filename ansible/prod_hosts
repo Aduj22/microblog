@@ -7,3 +7,6 @@ microbloggrupp5.tech
 
 [database]
 microbloggrupp5.tech
+
+[all:vars]
+ansible_user=deploy
