@@ -1,7 +1,11 @@
 http {
     upstream app-hosts {
       {% for host in groups['appserver'] %}
+      {% if host == disabled_appserver %}
+      server {{ host }}:8000 down;
+      {% else %}
       server {{ host }}:8000;
+      {% endif %}
       {% endfor %}
     }
 
