@@ -38,12 +38,13 @@
 
     - name: Check application version
       ansible.builtin.uri:
-        url: "http://{{ inventory_hostname }}:8000/version"
+        url: "http://127.0.0.1:8000/version"
         return_content: true
         status_code: 200
       register: version_response
-      delegate_to: localhost
-      become: false
+      retries: 10
+      delay: 3
+      until: version_response.status == 200
 
     - name: Verify application version
       ansible.builtin.assert:
