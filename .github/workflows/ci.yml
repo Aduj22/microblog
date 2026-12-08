@@ -29,3 +29,8 @@ jobs:
 
       - name: Validate Dockerfiles
         run: make validate-docker
+
+      - name: Run Bandit (SAST)
+        run: |
+          pip install bandit
+          bandit -r app -ll
