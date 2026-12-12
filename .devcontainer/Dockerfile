@@ -90,3 +90,5 @@ EOF
 
 # Python packages (pytest, pylint, ...) are installed from the repo's
 # requirements files into ./venv by postCreateCommand in devcontainer.json.
+
+USER dev
