@@ -216,3 +216,33 @@ install-deploy:
 	${pip} install -r requirements/deploy.txt
 	cd ansible && ansible-galaxy install -r requirements.yml --force
 	${pip} install -r ~/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt
+
+TRIVY_VERSION = 0.75.0
+DOCKLE_VERSION = v0.4.15
+PROD_IMAGE = microblog:prod
+
+# target: bandit                       - Run Bandit SAST on the app folder
+.PHONY: bandit
+bandit:
+	${py} -m bandit -r app
+
+# The image gets an explicit name instead of docker compose build prod, to avoid a name mismatch in my case.
+# target: build-prod                   - Build the production image
+.PHONY: build-prod
+build-prod:
+	docker build -f docker/Dockerfile_prod -t $(PROD_IMAGE) .
+
+# target: trivy-image                  - Scan the production image with Trivy
+.PHONY: trivy-image
+trivy-image: build-prod
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:$(TRIVY_VERSION) image --scanners vuln,secret,misconfig --no-progress --severity HIGH,CRITICAL --exit-code 1 $(PROD_IMAGE)
+
+# target: trivy-fs                     - Scan the repo folder with Trivy
+.PHONY: trivy-fs
+trivy-fs:
+	docker run --rm -v "$(CURDIR)":/repo -w /repo aquasec/trivy:$(TRIVY_VERSION) fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-dirs .venv,venv,kubernetes .
+
+# target: dockle                       - Lint the production image with Dockle
+.PHONY: dockle
+dockle: build-prod
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:$(DOCKLE_VERSION) --exit-code 1 $(PROD_IMAGE)

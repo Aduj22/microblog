@@ -112,3 +112,4 @@ venv.bak/
 
 # Local Ansible configuration
 ansible/group_vars/all/local.yml
+*-before.txt
