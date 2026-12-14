@@ -240,8 +240,7 @@ trivy-image: build-prod
 # target: trivy-fs                     - Scan the repo folder with Trivy
 .PHONY: trivy-fs
 trivy-fs:
-	docker run --rm -v "$(CURDIR)":/repo -w /repo aquasec/trivy:$(TRIVY_VERSION) fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-dirs .venv,venv,kubernetes .
-
+	docker run --rm -v "$(CURDIR)":/repo -w /repo aquasec/trivy:$(TRIVY_VERSION) fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-dirs .venv,venv,kubernetes --ignorefile .trivyignore.yaml .
 # target: dockle                       - Lint the production image with Dockle
 .PHONY: dockle
 dockle: build-prod

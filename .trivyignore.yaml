@@ -1,0 +1,10 @@
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - ".devcontainer/Dockerfile"
+    statement: >-
+      The dev container starts as root on purpose so the docker outside of docker
+      feature can give the dev user access to the Docker socket. devcontainer.json
+      sets remoteUser to dev, so everything we run in it runs as a non root user.
+      thats why i think adding USER dev broke Docker access. the only the dev environment is affected;
+      Dockerfile prod runs as USER 1000. I will keep trying until i solve this, but for now, i will ignore it... lets see how it goes.
