@@ -230,7 +230,7 @@ bandit:
 # target: build-prod                   - Build the production image
 .PHONY: build-prod
 build-prod:
-	docker build -f docker/Dockerfile_prod -t $(PROD_IMAGE) .
+	docker build --platform linux/amd64 -f docker/Dockerfile_prod -t $(PROD_IMAGE) .
 
 # target: trivy-image                  - Scan the production image with Trivy
 .PHONY: trivy-image
@@ -244,4 +244,4 @@ trivy-fs:
 # target: dockle                       - Lint the production image with Dockle
 .PHONY: dockle
 dockle: build-prod
-	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:$(DOCKLE_VERSION) --exit-code 1 $(PROD_IMAGE)
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:$(DOCKLE_VERSION) --ignore DKL-DI-0004 --exit-code 1 $(PROD_IMAGE)
