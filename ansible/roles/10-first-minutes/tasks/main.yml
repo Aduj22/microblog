@@ -12,7 +12,7 @@
         name: "{{ packages }}"
 
 -   name: Create a swap file
-    # The VMs have 1 GB RAM. The load balancer VM also runs Docker and MySQL, without swap it can run out of memory
+    # The VMs have 1 GB RAm. The load balancer VM also runs docker and MySQL, without swap it can run out of memory
     # during the first start of MySQL and then stops answering on SSH.
     command: fallocate -l 1G /swapfile
     args:
@@ -55,14 +55,13 @@
         shell: /bin/bash
         groups: "{{ server_user_groups }}"
 
-- name: Add SSH keys for group members
-  authorized_key:
-    user: "{{ server_user }}"
-    state: present
-    key: "{{ lookup('file', item) }}"
-  with_fileglob:
-    - "{{ playbook_dir }}/ssh-keys/*.pub"
-
+-   name: Add SSH keys for group members
+    authorized_key:
+        user: "{{ server_user }}"
+        state: present
+        key: "{{ lookup('file', item) }}"
+    with_fileglob:
+        - "{{ playbook_dir }}/ssh-keys/*.pub"
 
 -   name: Add user to sudoers
     lineinfile:
@@ -72,18 +71,16 @@
         state: present
         validate: '/usr/sbin/visudo -cf %s' # kan få fel med line "{{ server_user }} testing"
 
--   name: Disallow root and password ssh access
-    lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: "{{ item.regexp }}"
-        line: "{{ item.line }}"
-        state: present
-        validate: '/usr/sbin/sshd -T -f %s' # kan få fel med line "PermitRootLogin testing"
-    with_items:
-        - regexp: "^PasswordAuthentication"
-          line: "PasswordAuthentication no"
-        - regexp: "^PermitRootLogin"
-          line: "PermitRootLogin no"
+-   name: Use the recommended SSH configuration (Mozilla Modern)
+    # Replaces the whole sshd_config. Root and password login are disabled in the template.
+    # validate tests the new file with sshd -t before it is written, so a broken config is never installed.
+    template:
+        src: sshd_config.j2
+        dest: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: "644"
+        validate: '/usr/sbin/sshd -t -f %s'
     notify: restart ssh
 
 -   name: flush handlers to restart SSH
@@ -114,4 +111,4 @@
         state: absent
         force: yes
         remove: yes
-    # ignore_errors: yes
+        

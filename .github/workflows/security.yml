@@ -1,0 +1,38 @@
+name: Security # Run security checks and to cover the other CI/CD workflows to avoid duplication.
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_call:
+
+jobs:
+  security:
+    name: Bandit, Trivy and Dockle
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: make install-test
+
+      - name: Bandit (SAST)
+        run: make bandit
+
+      - name: Trivy filesystem scan
+        if: success() || failure()
+        run: make trivy-fs
+
+      - name: Trivy image scan
+        if: success() || failure()
+        run: make trivy-image
+
+      - name: Dockle
+        if: success() || failure()
+        run: make dockle

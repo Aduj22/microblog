@@ -18,6 +18,8 @@ class Config():
     """Base configuration"""
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'you-will-never-guess'
     APP_VERSION = os.environ.get('APP_VERSION') or 'unknown'
+    SESSION_COOKIE_SECURE = True
+    REMEMBER_COOKIE_SECURE = True
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
         'sqlite:///' + os.path.join(basedir, 'app.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
