@@ -23,3 +23,10 @@ def internal_error(error):
     current_app.logger.info(error)
     db.session.rollback()
     return render_template('errors/500.html'), 500
+
+@bp.route('/test-error')
+def test_error():
+    """
+    Intentionally generating internal server error for monitoring
+    """
+    raise RuntimeError("test error for monitoring")
